@@ -52,5 +52,5 @@ export function generateReferenceNumber(): string {
 }
 
 export function isPublicQuoteReference(reference: string): boolean {
-  return /^QT-\\d{6}-[A-F0-9]{24}$/i.test(reference);
+  return /^QT-\d{6}-[A-F0-9]{24}$/i.test(reference);
 }
