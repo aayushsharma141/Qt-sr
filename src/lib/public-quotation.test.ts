@@ -16,9 +16,10 @@ describe("Public quotation serialization", () => {
         email: "private@example.test",
         projectType: "Corporate website",
         location: "Jamshedpur, Jharkhand",
+        additionalRequirements: "Confidential internal requirement details",
       },
-      selections: [],
-      pricingSnapshot: { items: [], selectedCount: 0 },
+      selections: [{ serviceId: "svc-test", tierKey: "standard", quantity: 1, selectedAddOns: [], clientNote: "Private client note" }],
+      pricingSnapshot: { items: [{ clientNote: "Private price note" }] , selectedCount: 0 },
       adminInternalNotes: "Private commercial margin note",
       revisions: [{
         id: "revision-1",
@@ -27,7 +28,7 @@ describe("Public quotation serialization", () => {
         changedBy: "admin",
         changeSummary: "Internal review",
         statusAtSnapshot: "submitted",
-        pricingSnapshot: { items: [], selectedCount: 0 },
+        pricingSnapshot: { items: [{ clientNote: "Private historical note" }], selectedCount: 0 },
         adminNotes: "Do not disclose",
         createdAt: "2026-12-07T00:00:00.000Z",
       }],
@@ -45,6 +46,10 @@ describe("Public quotation serialization", () => {
     expect("adminInternalNotes" in result).toBe(false);
     expect("phone" in result.customer).toBe(false);
     expect("email" in result.customer).toBe(false);
+    expect("additionalRequirements" in result.customer).toBe(false);
+    expect("clientNote" in result.selections[0]).toBe(false);
+    expect("clientNote" in result.pricingSnapshot.items[0]).toBe(false);
+    expect("clientNote" in result.revisions[0].pricingSnapshot.items[0]).toBe(false);
     expect("adminNotes" in result.revisions[0]).toBe(false);
   });
 });
