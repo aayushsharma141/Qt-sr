@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Clock, ShieldCheck } from "lucide-react";
 import { getPublicCatalogue, getQuotationByReference } from "@/db/database";
-import { formatBillingLabel, formatDurationRange, formatINR } from "@/lib/format";
+import { formatBillingLabel, formatDurationRange, formatINR, isPublicQuoteReference } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +12,10 @@ export default async function PublicQuoteReferencePage({
   params: Promise<{ reference: string }>;
 }) {
   const { reference } = await params;
-  const quotation = getQuotationByReference(decodeURIComponent(reference));
+  if (!isPublicQuoteReference(reference)) {
+    notFound();
+  }
+  const quotation = getQuotationByReference(reference);
   if (!quotation) {
     notFound();
   }
