@@ -28,26 +28,8 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Report dependency advisories
-        run: |
-          npm audit --json > /tmp/npm-audit.json || true
-          node - <<'NODE'
-          const audit = require("/tmp/npm-audit.json");
-          console.log("Audit summary:", JSON.stringify(audit.metadata?.vulnerabilities || {}));
-          for (const [name, item] of Object.entries(audit.vulnerabilities || {})) {
-            const via = (item.via || []).map((entry) =>
-              typeof entry === "string" ? entry : `${entry.title} (${entry.range || "range unavailable"})`
-            );
-            console.log(JSON.stringify({
-              name,
-              severity: item.severity,
-              direct: item.isDirect,
-              range: item.range,
-              fixAvailable: item.fixAvailable,
-              via,
-            }));
-          }
-          NODE
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
 
       - name: Run automated tests
         run: npm test
@@ -59,3 +41,10 @@ jobs:
           NODE_ENV: production
           ADMIN_PASSCODE: ci-only-passphrase-long-enough-123
           ADMIN_SESSION_SECRET: ci-only-session-secret-long-enough-for-build-1234567890
+
+      - name: Upload generated dependency lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: updated-package-lock
+          path: package-lock.json
