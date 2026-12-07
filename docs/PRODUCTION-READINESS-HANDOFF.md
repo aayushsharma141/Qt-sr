@@ -17,20 +17,27 @@ This document records the work completed in the repository and the items that st
 
 ## Items requiring owner or hosting access
 
-### 1. Run the test suite and production build
+### 1. Test suite, dependency audit, and production build
 
-The repository was edited through GitHub's file/commit interface. That interface does not provide a project shell, package installation, application runtime, or deployed environment, so the following commands have **not** been executed in this work session.
+A GitHub Actions run on this branch completed successfully with:
+- `npm install` using the regenerated lockfile
+- `npm audit --audit-level=moderate` (no advisories at or above moderate severity)
+- `npm test` (all automated tests passed)
+- `npm run build` (production build passed)
+
+The resulting `package-lock.json` was committed to this branch. The workflow has since been tightened to use `npm ci`, read-only repository permissions, and the committed lockfile; the updated workflow is being checked separately.
 
 Run from a clean checkout using Node.js 22 or another version explicitly verified to support the built-in `node:sqlite` module used by this application:
 
 ```bash
-npm install
+npm ci
+npm audit --audit-level=moderate
 npm test
 npm run build
 npm start
 ```
 
-A GitHub Actions workflow was added to run install, tests, and build for future pushes and pull requests. Review its run result before merging this branch.
+The commands above can be repeated locally. A successful CI build does not replace production deployment smoke tests or a backup/restore test against the actual hosting environment.
 
 ### 2. Configure production secrets
 
