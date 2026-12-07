@@ -40,6 +40,35 @@ function getDatabasePath(): string {
   return path.resolve(process.cwd(), "data", "quotation-engine.db");
 }
 
+/**
+ * Adds a separately selectable revision-round option to every one-time service.
+ * INSERT OR IGNORE makes this an idempotent migration for both existing and new DBs.
+ */
+function ensureAdditionalRevisionOptions(db: DatabaseSync): void {
+  db.prepare(`
+    INSERT OR IGNORE INTO add_ons (
+      id, service_id, name, description, price, billing_cycle,
+      supports_quantity, unit_label, max_quantity, requires_assessment,
+      is_external_expense, is_active
+    )
+    SELECT
+      'ao-extra-revision-' || id,
+      id,
+      'Additional Revision Round',
+      'One additional consolidated revision round for this service. New pages, features, or changes to approved scope are quoted separately.',
+      750,
+      'one_time',
+      1,
+      'revision round',
+      10,
+      0,
+      0,
+      1
+    FROM services
+    WHERE billing_cycle = 'one_time'
+  `).run();
+}
+
 export function getDb(): DatabaseSync {
   if (global.__quotationDbInstance) {
     return global.__quotationDbInstance;
@@ -59,6 +88,7 @@ export function getDb(): DatabaseSync {
 
   initializeSchema(db);
   seedIfEmpty(db);
+  ensureAdditionalRevisionOptions(db);
 
   if (dbPath !== ":memory:") {
     global.__quotationDbInstance = db;
@@ -71,6 +101,7 @@ export function createIsolatedTestDb(): DatabaseSync {
   db.exec("PRAGMA foreign_keys = ON;");
   initializeSchema(db);
   seedIfEmpty(db);
+  ensureAdditionalRevisionOptions(db);
   return db;
 }
 
@@ -431,6 +462,7 @@ export function getPublicCatalogue(
   db: DatabaseSync = getDb(),
   includeInactive = false
 ): CataloguePayload {
+  ensureAdditionalRevisionOptions(db);
   const settingsRow = db
     .prepare("SELECT payload_json FROM studio_settings WHERE id = 1")
     .get() as { payload_json: string } | undefined;
@@ -641,11 +673,7 @@ export function createQuotationRecord(
 
   db.exec("BEGIN TRANSACTION;");
   try {
-    const seqResult = db
-      .prepare("INSERT INTO quotation_seq (created_at) VALUES (?)")
-      .run(now);
-    const seqNum = Number(seqResult.lastInsertRowid) + 100;
-    const referenceNumber = generateReferenceNumber(seqNum);
+    const referenceNumber = generateReferenceNumber();
 
     db.prepare(
       `INSERT INTO customers (id, customer_name, business_name, phone, email, project_type, location, created_at)
