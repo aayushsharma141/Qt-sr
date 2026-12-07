@@ -361,7 +361,10 @@ export function StorefrontBuilder({ initialCatalogue }: StorefrontBuilderProps) 
                   serviceId: i.serviceId,
                   tierKey: i.tierKey,
                   quantity: 1,
-                  selectedAddOns: [],
+                  selectedAddOns: (i.addOnIds || []).map((addOnId) => ({
+                    addOnId,
+                    quantity: 1,
+                  })),
                 })),
                 catalogue
               );

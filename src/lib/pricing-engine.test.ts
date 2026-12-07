@@ -13,6 +13,7 @@ import {
   upsertServiceFromAdmin,
 } from "../db/database";
 import { SelectedServiceConfig } from "./types";
+import { generateReferenceNumber, isPublicQuoteReference } from "./format";
 
 describe("Pricing & Selection Engine", () => {
   it("matches the spec's 4-phase Standard example (₹5k + ₹7k + ₹11k + ₹17k = ₹40k + 10% buffer = ₹44k)", () => {
@@ -118,6 +119,42 @@ describe("Pricing & Selection Engine", () => {
   });
 });
 
+describe("Public reference and independent revision options", () => {
+  it("generates unguessable public references and rejects legacy sequential references", () => {
+    const reference = generateReferenceNumber();
+    expect(isPublicQuoteReference(reference)).toBe(true);
+    expect(isPublicQuoteReference("QT-202612-0101")).toBe(false);
+    expect(isPublicQuoteReference("not-a-reference")).toBe(false);
+  });
+
+  it("adds separately selectable extra revision rounds to one-time services", () => {
+    const db = createIsolatedTestDb();
+    const catalogue = getPublicCatalogue(db);
+    const contentService = catalogue.services.find((service) => service.id === "svc-content");
+    expect(contentService).toBeDefined();
+
+    const revisionOption = contentService!.addOns.find(
+      (addOn) => addOn.id === "ao-extra-revision-svc-content"
+    );
+    expect(revisionOption).toBeDefined();
+    expect(revisionOption!.price).toBe(750);
+    expect(revisionOption!.supportsQuantity).toBe(true);
+    expect(revisionOption!.unitLabel).toBe("revision round");
+
+    const result = calculateQuotationPricing(
+      [{
+        serviceId: "svc-content",
+        tierKey: "standard",
+        quantity: 1,
+        selectedAddOns: [{ addOnId: revisionOption!.id, quantity: 2 }],
+      }],
+      catalogue
+    );
+    expect(result.oneTimeAddOnsTotal).toBe(1500);
+    expect(result.developmentSubtotal).toBe(8500);
+  });
+});
+
 describe("Database Snapshot Immutability & Revision History", () => {
   it("preserves submitted quotation snapshots even after master rate card prices change", () => {
     const db = createIsolatedTestDb();
@@ -147,7 +184,7 @@ describe("Database Snapshot Immutability & Revision History", () => {
       db
     );
 
-    expect(stored.referenceNumber).toMatch(/^QT-\d{6}-\d{4}$/);
+    expect(stored.referenceNumber).toMatch(/^QT-\d{6}-[A-F0-9]{24}$/);
     expect(stored.pricingSnapshot.developmentSubtotal).toBe(22000);
     expect(stored.revisions).toHaveLength(1);
 

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getQuotationByReference, saveQuotationFeedback } from "@/db/database";
+import { isPublicQuoteReference } from "@/lib/format";
+import { toPublicQuotation } from "@/lib/public-quotation";
 import { FeedbackSubmissionSchema } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +11,12 @@ export async function GET(
   context: { params: Promise<{ reference: string }> }
 ) {
   const { reference } = await context.params;
+  if (!isPublicQuoteReference(reference)) {
+    return NextResponse.json(
+      { error: "Quotation reference not found." },
+      { status: 404 }
+    );
+  }
   const quotation = getQuotationByReference(reference);
   if (!quotation) {
     return NextResponse.json(
@@ -17,10 +25,7 @@ export async function GET(
     );
   }
 
-  // Strip private internal admin notes before returning to public confirmation viewer
-  const { adminInternalNotes: _omitted, ...publicQuotation } = quotation;
-  void _omitted;
-  return NextResponse.json({ quotation: publicQuotation });
+  return NextResponse.json({ quotation: toPublicQuotation(quotation) });
 }
 
 export async function POST(
@@ -29,6 +34,12 @@ export async function POST(
 ) {
   try {
     const { reference } = await context.params;
+    if (!isPublicQuoteReference(reference)) {
+      return NextResponse.json(
+        { error: "Quotation reference not found." },
+        { status: 404 }
+      );
+    }
     const body = await req.json();
     const parsed = FeedbackSubmissionSchema.safeParse(body);
 
