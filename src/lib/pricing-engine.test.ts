@@ -184,7 +184,7 @@ describe("Database Snapshot Immutability & Revision History", () => {
       db
     );
 
-    expect(stored.referenceNumber).toMatch(/^QT-\d{6}-\d{4}$/);
+    expect(stored.referenceNumber).toMatch(/^QT-\d{6}-[A-F0-9]{24}$/);
     expect(stored.pricingSnapshot.developmentSubtotal).toBe(22000);
     expect(stored.revisions).toHaveLength(1);
 
