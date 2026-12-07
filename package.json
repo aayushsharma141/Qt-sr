@@ -1,0 +1,33 @@
+{
+  "name": "smart-service-quotation-builder",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "NODE_OPTIONS='--no-warnings' next dev -H 0.0.0.0 -p 3000",
+    "build": "NODE_OPTIONS='--no-warnings' next build",
+    "start": "NODE_OPTIONS='--no-warnings' next start -H 0.0.0.0 -p 3000",
+    "lint": "next lint",
+    "test": "NODE_OPTIONS='--no-warnings' vitest run",
+    "test:watch": "NODE_OPTIONS='--no-warnings' vitest",
+    "db:seed": "NODE_OPTIONS='--no-warnings' tsx src/db/seed-cli.ts"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.475.0",
+    "next": "^15.2.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^3.0.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.15",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "tailwindcss": "^4.0.15",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}
