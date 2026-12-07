@@ -12,7 +12,8 @@ This document records the work completed in the repository and the items that st
 - Admin login has a process-local fallback throttle: five failed attempts in a 15-minute window trigger a 15-minute lockout.
 - One-time service catalogues receive an independent "Additional Revision Round" option at ₹750 per round, with quantity up to 10. The option is inserted idempotently so existing SQLite databases receive it when the catalogue is loaded.
 - Curated package preview totals now include the add-ons that will actually be applied to the cart.
-- Regression tests cover the new public reference format, public quotation privacy, revision add-ons, existing pricing rules, dependencies, and quotation snapshot immutability.
+- Regression tests cover the new public reference format, public quotation privacy, revision add-ons, admin login throttling, existing pricing rules, dependencies, and quotation snapshot immutability.
+- Dependency audit remediation is applied: the repository overrides PostCSS to a patched 8.5 release, upgrades Vitest to the fixed 4.1 line, and upgrades Zod to the fixed 4.x line. CI runs `npm audit --audit-level=moderate` and commits the refreshed lockfile only after tests and the production build pass.
 
 ## Items requiring owner or hosting access
 
