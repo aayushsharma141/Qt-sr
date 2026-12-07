@@ -34,12 +34,23 @@ export function formatBillingLabel(cycle: "one_time" | "monthly" | "annual"): st
   return "one-time";
 }
 
-export function generateReferenceNumber(seq?: number): string {
+/**
+ * Generates a bearer-style public quotation reference with 96 bits of
+ * cryptographic randomness. Do not use predictable database sequence numbers
+ * in public URLs.
+ */
+export function generateReferenceNumber(): string {
   const now = new Date();
   const year = now.getUTCFullYear();
   const month = String(now.getUTCMonth() + 1).padStart(2, "0");
-  const randomCode = seq
-    ? String(seq).padStart(4, "0")
-    : String(Math.floor(1000 + Math.random() * 9000));
+  const bytes = new Uint8Array(12);
+  globalThis.crypto.getRandomValues(bytes);
+  const randomCode = Array.from(bytes, (byte) =>
+    byte.toString(16).padStart(2, "0")
+  ).join("").toUpperCase();
   return `QT-${year}${month}-${randomCode}`;
+}
+
+export function isPublicQuoteReference(reference: string): boolean {
+  return /^QT-\\d{6}-[A-F0-9]{24}$/i.test(reference);
 }
