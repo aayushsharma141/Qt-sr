@@ -25,6 +25,9 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Update npm installer
+        run: npm install --global npm@latest
+
       - name: Install dependencies
         run: npm install
 
